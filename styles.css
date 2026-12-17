@@ -568,6 +568,26 @@ body {
   border-color: rgba(212, 245, 197, 0.65);
 }
 
+.grid-cell.is-guard {
+  background: linear-gradient(145deg, rgba(180, 62, 54, 0.85), rgba(122, 34, 28, 0.92));
+  border-color: rgba(255, 179, 167, 0.75);
+  box-shadow: 0 0 14px rgba(235, 95, 82, 0.55);
+}
+
+.guard-warning {
+  min-height: 1.3em;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffb3a7;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.guard-warning.is-visible {
+  opacity: 1;
+}
+
 @media (max-width: 600px) {
   .game-hud {
     grid-template-columns: 1fr;

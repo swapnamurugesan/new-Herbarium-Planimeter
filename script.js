@@ -7,6 +7,7 @@
   const levelStatus = document.getElementById("levelStatus");
   const levelCards = document.querySelectorAll(".level-card");
   const gameGrid = document.getElementById("gameGrid");
+  const guardWarning = document.getElementById("guardWarning");
   const hudLevel = document.getElementById("hudLevel");
   const hudPosition = document.getElementById("hudPosition");
   const hudTerritory = document.getElementById("hudTerritory");
@@ -237,6 +238,77 @@
       playerPos.row = nextRow;
       playerPos.col = nextCol;
       renderPlayerCell(playerPos.row, playerPos.col, true);
+      checkGuardProximity();
     });
+
+    // Simple patrolling guard moving between fixed positions
+    const guardPath = [
+      { row: 1, col: 5 },
+      { row: 1, col: 6 },
+      { row: 2, col: 6 },
+      { row: 3, col: 6 },
+      { row: 3, col: 5 },
+      { row: 2, col: 5 },
+    ];
+    let guardIndex = 0;
+
+    const renderGuardCell = (pos, isActive) => {
+      const cell = cells[pos.row]?.[pos.col];
+      if (!cell) return;
+      const key = `${pos.row},${pos.col}`;
+      if (isActive) {
+        cell.classList.add("is-guard");
+        cell.textContent = "🪲";
+      } else {
+        cell.classList.remove("is-guard");
+        if (pos.row === playerPos.row && pos.col === playerPos.col) {
+          cell.textContent = "🧭";
+        } else {
+          cell.textContent = decorMap.get(key) || "";
+        }
+      }
+    };
+
+    const checkGuardProximity = () => {
+      const g = guardPath[guardIndex];
+      const dist = Math.abs(playerPos.row - g.row) + Math.abs(playerPos.col - g.col);
+
+      if (dist === 0) {
+        // Player touched the guard: clear trail and reset to start
+        trailCells.forEach((key) => {
+          const [r, c] = key.split(",").map(Number);
+          cells[r]?.[c]?.classList.remove("is-trail");
+        });
+        trailCells.clear();
+        renderPlayerCell(playerPos.row, playerPos.col, false);
+        playerPos.row = 2;
+        playerPos.col = 1;
+        renderPlayerCell(playerPos.row, playerPos.col, true);
+        if (guardWarning) {
+          guardWarning.textContent = "⚠️ Touched the guard! Trail reset to start.";
+          guardWarning.classList.add("is-visible");
+        }
+        return;
+      }
+
+      if (guardWarning) {
+        if (dist <= 2) {
+          guardWarning.textContent = "⚠️ Guard nearby! Keep your distance.";
+          guardWarning.classList.add("is-visible");
+        } else {
+          guardWarning.textContent = "";
+          guardWarning.classList.remove("is-visible");
+        }
+      }
+    };
+
+    renderGuardCell(guardPath[guardIndex], true);
+    setInterval(() => {
+      if (!gameScreen || gameScreen.hidden) return;
+      renderGuardCell(guardPath[guardIndex], false);
+      guardIndex = (guardIndex + 1) % guardPath.length;
+      renderGuardCell(guardPath[guardIndex], true);
+      checkGuardProximity();
+    }, 750);
   }
 })();
