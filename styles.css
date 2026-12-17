@@ -619,6 +619,10 @@ body {
   margin-bottom: 0.4rem;
 }
 
+.victory-title {
+  color: var(--accent-leaf-bright);
+}
+
 .game-over-desc {
   font-size: 0.92rem;
   color: var(--text-muted);

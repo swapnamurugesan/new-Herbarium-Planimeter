@@ -10,6 +10,9 @@
   const guardWarning = document.getElementById("guardWarning");
   const gameOverOverlay = document.getElementById("gameOverOverlay");
   const retryBtn = document.getElementById("retryBtn");
+  const levelCompleteOverlay = document.getElementById("levelCompleteOverlay");
+  const finalScoreText = document.getElementById("finalScoreText");
+  const nextLevelBtn = document.getElementById("nextLevelBtn");
   const hudLevel = document.getElementById("hudLevel");
   const hudPosition = document.getElementById("hudPosition");
   const hudTerritory = document.getElementById("hudTerritory");
@@ -86,6 +89,7 @@
     const capturedCells = new Set([`${playerPos.row},${playerPos.col}`]);
     const trailCells = new Set();
     const cells = [];
+    let currentLevel = 1;
     let isGameOver = false;
     const decorMap = new Map([
       ["0,0", "🌿"],
@@ -107,6 +111,16 @@
         const count = capturedCells.size;
         const pct = Math.round((count / totalCells) * 100);
         hudTerritory.textContent = `${pct}% (${count}/${totalCells})`;
+
+        if (currentLevel === 1 && pct >= 50 && !isGameOver) {
+          isGameOver = true;
+          if (finalScoreText) {
+            finalScoreText.textContent = `Final Score: ${count * 100} (${pct}% Captured)`;
+          }
+          if (levelCompleteOverlay) {
+            levelCompleteOverlay.hidden = false;
+          }
+        }
       }
     };
 
@@ -304,31 +318,49 @@
       checkGuardProximity();
     }, 750);
 
+    const resetBoard = () => {
+      isGameOver = false;
+      if (gameOverOverlay) gameOverOverlay.hidden = true;
+      if (levelCompleteOverlay) levelCompleteOverlay.hidden = true;
+      if (guardWarning) {
+        guardWarning.textContent = "";
+        guardWarning.classList.remove("is-visible");
+      }
+      capturedCells.clear();
+      trailCells.clear();
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          const cell = cells[r][c];
+          cell.classList.remove("is-captured", "is-trail", "is-player-start", "is-guard");
+          cell.textContent = decorMap.get(`${r},${c}`) || "";
+        }
+      }
+      playerPos.row = 2;
+      playerPos.col = 1;
+      capturedCells.add(`${playerPos.row},${playerPos.col}`);
+      renderPlayerCell(playerPos.row, playerPos.col, true);
+      guardIndex = 0;
+      renderGuardCell(guardPath[guardIndex], true);
+    };
+
     if (retryBtn) {
-      retryBtn.addEventListener("click", () => {
-        isGameOver = false;
-        if (gameOverOverlay) {
-          gameOverOverlay.hidden = true;
+      retryBtn.addEventListener("click", resetBoard);
+    }
+
+    if (nextLevelBtn) {
+      nextLevelBtn.addEventListener("click", () => {
+        currentLevel = 2;
+        levelCards.forEach((c) => {
+          c.classList.toggle("is-selected", c.dataset.level === "2");
+        });
+        if (hudLevel) {
+          hudLevel.textContent = "Level 2: Fern Conservatory";
         }
-        if (guardWarning) {
-          guardWarning.textContent = "";
-          guardWarning.classList.remove("is-visible");
+        if (levelStatus) {
+          levelStatus.textContent = "Prepared: Fern Conservatory";
+          levelStatus.classList.add("is-visible");
         }
-        capturedCells.clear();
-        trailCells.clear();
-        for (let r = 0; r < rows; r += 1) {
-          for (let c = 0; c < cols; c += 1) {
-            const cell = cells[r][c];
-            cell.classList.remove("is-captured", "is-trail", "is-player-start", "is-guard");
-            cell.textContent = decorMap.get(`${r},${c}`) || "";
-          }
-        }
-        playerPos.row = 2;
-        playerPos.col = 1;
-        capturedCells.add(`${playerPos.row},${playerPos.col}`);
-        renderPlayerCell(playerPos.row, playerPos.col, true);
-        guardIndex = 0;
-        renderGuardCell(guardPath[guardIndex], true);
+        resetBoard();
       });
     }
   }
