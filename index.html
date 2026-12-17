@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Herbarium Planimeter — Start Screen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="start-screen" id="startScreen">
+    <!-- Botanical Greenhouse Background -->
+    <div class="greenhouse-bg" aria-hidden="true">
+      <div class="sunlight-beams"></div>
+
+      <!-- Glasshouse Architectural Frame -->
+      <svg
+        class="greenhouse-arch"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#132a1c" />
+            <stop offset="45%" stop-color="#1d3f2a" />
+            <stop offset="100%" stop-color="#0d1e14" />
+          </linearGradient>
+          <radialGradient id="sunGlow" cx="50%" cy="18%" r="55%">
+            <stop offset="0%" stop-color="#d4f5c5" stop-opacity="0.32" />
+            <stop offset="45%" stop-color="#68b67b" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#0d1e14" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <rect width="1440" height="900" fill="url(#skyGrad)" />
+        <rect width="1440" height="900" fill="url(#sunGlow)" />
+
+        <!-- Greenhouse Glass Panes & Ironwork Arches -->
+        <g stroke="rgba(196, 232, 198, 0.16)" stroke-width="2" fill="none">
+          <path d="M120 900 L120 340 Q120 90 720 60 Q1320 90 1320 340 L1320 900" />
+          <path d="M260 900 L260 360 Q260 150 720 120 Q1180 150 1180 360 L1180 900" />
+          <path d="M440 900 L440 390 Q440 220 720 200 Q1000 220 1000 390 L1000 900" />
+          <line x1="720" y1="60" x2="720" y2="900" />
+          <line x1="120" y1="360" x2="1320" y2="360" />
+          <line x1="120" y1="560" x2="1320" y2="560" />
+          <line x1="120" y1="740" x2="1320" y2="740" />
+        </g>
+
+        <!-- Layered Botanical Foliage Silhouettes (Left) -->
+        <g fill="#0c2014" opacity="0.85">
+          <path d="M-20 900 C20 720, 140 650, 240 690 C170 760, 130 820, 160 900 Z" />
+          <path d="M60 900 C100 680, 240 580, 350 620 C260 700, 220 790, 250 900 Z" />
+          <path d="M-10 620 C70 540, 190 520, 270 570 C180 610, 90 650, -10 620 Z" />
+        </g>
+
+        <!-- Layered Botanical Foliage Silhouettes (Right) -->
+        <g fill="#0c2014" opacity="0.85">
+          <path d="M1460 900 C1420 710, 1300 640, 1190 680 C1260 750, 1310 820, 1280 900 Z" />
+          <path d="M1380 900 C1340 670, 1200 570, 1080 610 C1170 690, 1210 790, 1180 900 Z" />
+          <path d="M1450 610 C1360 530, 1240 510, 1160 560 C1250 600, 1350 640, 1450 610 Z" />
+        </g>
+
+        <!-- Soft Midground Leaves -->
+        <g fill="#194228" opacity="0.55">
+          <ellipse cx="170" cy="790" rx="140" ry="52" transform="rotate(-24 170 790)" />
+          <ellipse cx="1270" cy="780" rx="150" ry="54" transform="rotate(22 1270 780)" />
+          <ellipse cx="320" cy="860" rx="120" ry="42" transform="rotate(-12 320 860)" />
+          <ellipse cx="1120" cy="860" rx="125" ry="44" transform="rotate(14 1120 860)" />
+        </g>
+      </svg>
+
+      <div class="ambient-particles" id="ambientParticles"></div>
+    </div>
+
+    <!-- Center Start Card -->
+    <section class="hero-card" aria-labelledby="gameTitle">
+      <div class="botanical-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+          <path
+            d="M32 54V16M32 16C22 16 14 23 14 33C22 33 28 28 32 16ZM32 24C42 24 50 31 50 41C42 41 36 36 32 24Z"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="32" cy="12" r="3" fill="currentColor" />
+        </svg>
+      </div>
+
+      <p class="eyebrow">Botanical Field &amp; Specimen Lab</p>
+      <h1 class="game-title" id="gameTitle">Herbarium Planimeter</h1>
+      <p class="game-subtitle">
+        Measure leaf morphology, catalog pressed specimens, and cultivate your digital conservatory.
+      </p>
+
+      <div class="actions">
+        <button type="button" class="start-btn" id="startBtn">
+          <span class="btn-leaf" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <path
+                d="M5 19C5 11.5 11.5 5 19 5C19 12.5 12.5 19 5 19ZM5 19L12 12"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span>Start</span>
+        </button>
+      </div>
+
+      <p class="status-note" id="statusNote" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

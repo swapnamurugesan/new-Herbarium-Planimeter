@@ -1,0 +1,279 @@
+:root {
+  --bg-deep: #0b1b12;
+  --bg-mid: #163322;
+  --glass-surface: rgba(15, 36, 24, 0.68);
+  --glass-border: rgba(173, 224, 179, 0.24);
+  --text-primary: #f2f8f1;
+  --text-muted: #bdd6c1;
+  --accent-leaf: #52b765;
+  --accent-leaf-bright: #74d482;
+  --accent-leaf-deep: #2b7a3d;
+  --shadow-glow: rgba(82, 183, 101, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  color: var(--text-primary);
+  background-color: var(--bg-deep);
+  overflow-x: hidden;
+}
+
+.start-screen {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  isolation: isolate;
+}
+
+/* Greenhouse Background */
+.greenhouse-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.greenhouse-arch {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sunlight-beams {
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 85%;
+  background: conic-gradient(
+    from 165deg at 50% 0%,
+    transparent 0deg,
+    rgba(205, 245, 190, 0.08) 14deg,
+    transparent 28deg,
+    rgba(164, 229, 165, 0.06) 44deg,
+    transparent 62deg
+  );
+  filter: blur(18px);
+  pointer-events: none;
+  animation: sunDrift 14s ease-in-out infinite alternate;
+}
+
+.ambient-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(215, 250, 200, 0.8), rgba(116, 212, 130, 0));
+  opacity: 0;
+  animation: floatPollen linear infinite;
+}
+
+/* Center Start Card */
+.hero-card {
+  width: min(100%, 36rem);
+  padding: clamp(2rem, 5vw, 3.25rem) clamp(1.5rem, 5vw, 3rem);
+  text-align: center;
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 24px 60px rgba(4, 12, 7, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  animation: cardEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.botanical-emblem {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 1.15rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--accent-leaf-bright);
+  background: rgba(82, 183, 101, 0.14);
+  border: 1px solid rgba(116, 212, 130, 0.3);
+  box-shadow: 0 0 28px rgba(82, 183, 101, 0.2);
+}
+
+.eyebrow {
+  font-size: clamp(0.72rem, 1.5vw, 0.82rem);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-leaf-bright);
+  margin-bottom: 0.65rem;
+}
+
+.game-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2.35rem, 6.5vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  margin-bottom: 0.9rem;
+}
+
+.game-subtitle {
+  font-size: clamp(0.95rem, 2.2vw, 1.05rem);
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 30ch;
+  margin: 0 auto 2rem;
+}
+
+/* Green Nature Start Button */
+.actions {
+  display: flex;
+  justify-content: center;
+}
+
+.start-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-width: clamp(180px, 45vw, 220px);
+  padding: 0.95rem 2.2rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #08200f;
+  background: linear-gradient(135deg, var(--accent-leaf-bright) 0%, var(--accent-leaf) 100%);
+  border: 1px solid rgba(220, 255, 225, 0.45);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow:
+    0 12px 28px var(--shadow-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.start-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 16px 34px rgba(82, 183, 101, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.start-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.start-btn:focus-visible {
+  outline: 3px solid #d4f5c5;
+  outline-offset: 4px;
+}
+
+.btn-leaf {
+  display: inline-flex;
+  transition: transform 0.25s ease;
+}
+
+.start-btn:hover .btn-leaf {
+  transform: rotate(-10deg) scale(1.08);
+}
+
+.status-note {
+  min-height: 1.4em;
+  margin-top: 1.15rem;
+  font-size: 0.9rem;
+  color: var(--accent-leaf-bright);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.status-note.is-visible {
+  opacity: 1;
+}
+
+/* Animations */
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sunDrift {
+  from {
+    transform: translateX(-3%) rotate(-2deg);
+  }
+  to {
+    transform: translateX(3%) rotate(2deg);
+  }
+}
+
+@keyframes floatPollen {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-120px) translateX(18px);
+    opacity: 0;
+  }
+}
+
+/* Responsive Adjustments */
+@media (max-width: 480px) {
+  .hero-card {
+    border-radius: 22px;
+    padding: 1.85rem 1.25rem;
+  }
+
+  .botanical-emblem {
+    width: 56px;
+    height: 56px;
+  }
+
+  .start-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sunlight-beams,
+  .particle,
+  .hero-card {
+    animation: none;
+  }
+
+  .start-btn,
+  .btn-leaf {
+    transition: none;
+  }
+}
