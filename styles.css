@@ -588,6 +588,48 @@ body {
   opacity: 1;
 }
 
+.planimeter-board-wrap {
+  position: relative;
+}
+
+.game-over-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 20, 12, 0.84);
+  backdrop-filter: blur(6px);
+  border-radius: 20px;
+}
+
+.game-over-overlay[hidden] {
+  display: none;
+}
+
+.game-over-card {
+  padding: 1.5rem 2rem;
+  text-align: center;
+}
+
+.game-over-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2rem;
+  color: #ffb3a7;
+  margin-bottom: 0.4rem;
+}
+
+.game-over-desc {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+.retry-btn {
+  min-width: 160px;
+  padding: 0.75rem 1.75rem;
+}
+
 @media (max-width: 600px) {
   .game-hud {
     grid-template-columns: 1fr;

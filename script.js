@@ -8,6 +8,8 @@
   const levelCards = document.querySelectorAll(".level-card");
   const gameGrid = document.getElementById("gameGrid");
   const guardWarning = document.getElementById("guardWarning");
+  const gameOverOverlay = document.getElementById("gameOverOverlay");
+  const retryBtn = document.getElementById("retryBtn");
   const hudLevel = document.getElementById("hudLevel");
   const hudPosition = document.getElementById("hudPosition");
   const hudTerritory = document.getElementById("hudTerritory");
@@ -84,6 +86,7 @@
     const capturedCells = new Set([`${playerPos.row},${playerPos.col}`]);
     const trailCells = new Set();
     const cells = [];
+    let isGameOver = false;
     const decorMap = new Map([
       ["0,0", "🌿"],
       ["0,9", "🍃"],
@@ -214,7 +217,7 @@
     }
 
     window.addEventListener("keydown", (event) => {
-      if (!gameScreen || gameScreen.hidden) return;
+      if (!gameScreen || gameScreen.hidden || isGameOver) return;
 
       const moves = {
         ArrowUp: { dr: -1, dc: 0 },
@@ -274,19 +277,9 @@
       const dist = Math.abs(playerPos.row - g.row) + Math.abs(playerPos.col - g.col);
 
       if (dist === 0) {
-        // Player touched the guard: clear trail and reset to start
-        trailCells.forEach((key) => {
-          const [r, c] = key.split(",").map(Number);
-          cells[r]?.[c]?.classList.remove("is-trail");
-        });
-        trailCells.clear();
-        renderPlayerCell(playerPos.row, playerPos.col, false);
-        playerPos.row = 2;
-        playerPos.col = 1;
-        renderPlayerCell(playerPos.row, playerPos.col, true);
-        if (guardWarning) {
-          guardWarning.textContent = "⚠️ Touched the guard! Trail reset to start.";
-          guardWarning.classList.add("is-visible");
+        isGameOver = true;
+        if (gameOverOverlay) {
+          gameOverOverlay.hidden = false;
         }
         return;
       }
@@ -304,11 +297,39 @@
 
     renderGuardCell(guardPath[guardIndex], true);
     setInterval(() => {
-      if (!gameScreen || gameScreen.hidden) return;
+      if (!gameScreen || gameScreen.hidden || isGameOver) return;
       renderGuardCell(guardPath[guardIndex], false);
       guardIndex = (guardIndex + 1) % guardPath.length;
       renderGuardCell(guardPath[guardIndex], true);
       checkGuardProximity();
     }, 750);
+
+    if (retryBtn) {
+      retryBtn.addEventListener("click", () => {
+        isGameOver = false;
+        if (gameOverOverlay) {
+          gameOverOverlay.hidden = true;
+        }
+        if (guardWarning) {
+          guardWarning.textContent = "";
+          guardWarning.classList.remove("is-visible");
+        }
+        capturedCells.clear();
+        trailCells.clear();
+        for (let r = 0; r < rows; r += 1) {
+          for (let c = 0; c < cols; c += 1) {
+            const cell = cells[r][c];
+            cell.classList.remove("is-captured", "is-trail", "is-player-start", "is-guard");
+            cell.textContent = decorMap.get(`${r},${c}`) || "";
+          }
+        }
+        playerPos.row = 2;
+        playerPos.col = 1;
+        capturedCells.add(`${playerPos.row},${playerPos.col}`);
+        renderPlayerCell(playerPos.row, playerPos.col, true);
+        guardIndex = 0;
+        renderGuardCell(guardPath[guardIndex], true);
+      });
+    }
   }
 })();
