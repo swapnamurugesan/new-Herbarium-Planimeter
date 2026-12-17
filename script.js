@@ -153,7 +153,8 @@
       },
       2: {
         targetPct: 60,
-        guardSpeedMs: 520,
+        guardSpeedMs: 420,
+        guardIcon: "🦇",
         obstacles: new Map([
           ["0,4", "🪨"],
           ["1,4", "🌵"],
@@ -173,12 +174,19 @@
           ["5,0", "🌱"],
           ["5,9", "🌿"],
         ]),
+        // Cross-garden patrol: sweeps right garden, crosses central gate, patrols left garden, and returns
         guardPath: [
           { row: 1, col: 6 },
           { row: 1, col: 8 },
           { row: 2, col: 8 },
           { row: 4, col: 8 },
           { row: 4, col: 6 },
+          { row: 3, col: 5 },
+          { row: 3, col: 4 },
+          { row: 2, col: 4 },
+          { row: 2, col: 3 },
+          { row: 2, col: 4 },
+          { row: 2, col: 5 },
           { row: 2, col: 6 },
         ],
       },
@@ -389,7 +397,7 @@
       const key = `${pos.row},${pos.col}`;
       if (isActive) {
         cell.classList.add("is-guard");
-        cell.textContent = "🪲";
+        cell.textContent = getConfig().guardIcon || "🪲";
       } else {
         cell.classList.remove("is-guard");
         if (pos.row === playerPos.row && pos.col === playerPos.col) {
@@ -451,6 +459,7 @@
       }
       capturedCells.clear();
       trailCells.clear();
+      gameGrid.classList.toggle("theme-level-2", currentLevel === 2);
       const cfg = getConfig();
       for (let r = 0; r < rows; r += 1) {
         for (let c = 0; c < cols; c += 1) {

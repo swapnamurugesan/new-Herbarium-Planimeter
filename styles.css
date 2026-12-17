@@ -623,6 +623,28 @@ body {
   cursor: not-allowed;
 }
 
+/* Level 2: Twilight Bioluminescent Garden Theme */
+.game-grid.theme-level-2 .grid-cell {
+  background: linear-gradient(145deg, rgba(22, 48, 62, 0.88), rgba(13, 28, 40, 0.94));
+  border-color: rgba(110, 212, 220, 0.22);
+}
+
+.game-grid.theme-level-2 .grid-cell.is-captured {
+  background: linear-gradient(145deg, rgba(40, 128, 138, 0.82), rgba(22, 78, 92, 0.9));
+  border-color: rgba(145, 240, 245, 0.45);
+}
+
+.game-grid.theme-level-2 .grid-cell.is-trail {
+  background: linear-gradient(145deg, rgba(110, 225, 235, 0.55), rgba(52, 158, 175, 0.72));
+  border-color: rgba(200, 250, 255, 0.7);
+}
+
+.game-grid.theme-level-2 .grid-cell.is-guard {
+  background: linear-gradient(145deg, rgba(165, 52, 138, 0.88), rgba(98, 24, 88, 0.94));
+  border-color: rgba(255, 175, 235, 0.8);
+  box-shadow: 0 0 16px rgba(220, 85, 195, 0.65);
+}
+
 .guard-warning {
   min-height: 1.3em;
   margin-bottom: 0.5rem;
