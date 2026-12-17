@@ -65,11 +65,13 @@
   }
 
   const unlockedLevels = new Set([1]);
+  let currentLevel = 1;
 
   levelCards.forEach((card) => {
     card.addEventListener("click", () => {
       const lvl = Number(card.dataset.level);
       if (!unlockedLevels.has(lvl)) return;
+      currentLevel = lvl;
       levelCards.forEach((c) => c.classList.remove("is-selected"));
       card.classList.add("is-selected");
       const levelBadge = card.querySelector(".level-badge")?.textContent || "Level";
@@ -93,7 +95,6 @@
     const capturedCells = new Set([`${playerPos.row},${playerPos.col}`]);
     const trailCells = new Set();
     const cells = [];
-    let currentLevel = 1;
     let isGameOver = false;
     const decorMap = new Map([
       ["0,0", "🌿"],
