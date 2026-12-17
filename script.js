@@ -81,6 +81,7 @@
     const totalCells = cols * rows;
     const playerPos = { row: 2, col: 1 };
     const capturedCells = new Set([`${playerPos.row},${playerPos.col}`]);
+    const trailCells = new Set();
     const cells = [];
     const decorMap = new Map([
       ["0,0", "🌿"],
@@ -105,13 +106,85 @@
       }
     };
 
+    const captureEnclosedAreas = () => {
+      // Promote all trail cells to captured
+      trailCells.forEach((key) => {
+        capturedCells.add(key);
+        const [r, c] = key.split(",").map(Number);
+        cells[r]?.[c]?.classList.remove("is-trail");
+        cells[r]?.[c]?.classList.add("is-captured");
+      });
+      trailCells.clear();
+
+      // Flood-fill from grid edges to find uncaptured cells that are NOT enclosed
+      const reachableFromEdge = new Set();
+      const queue = [];
+
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          const isEdge = r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
+          const key = `${r},${c}`;
+          if (isEdge && !capturedCells.has(key)) {
+            reachableFromEdge.add(key);
+            queue.push([r, c]);
+          }
+        }
+      }
+
+      const dirs = [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+      ];
+
+      while (queue.length > 0) {
+        const [r, c] = queue.shift();
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr;
+          const nc = c + dc;
+          const nKey = `${nr},${nc}`;
+          if (
+            nr >= 0 &&
+            nr < rows &&
+            nc >= 0 &&
+            nc < cols &&
+            !capturedCells.has(nKey) &&
+            !reachableFromEdge.has(nKey)
+          ) {
+            reachableFromEdge.add(nKey);
+            queue.push([nr, nc]);
+          }
+        }
+      }
+
+      // Any uncaptured cell not reachable from the edge is enclosed -> capture it
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          const key = `${r},${c}`;
+          if (!capturedCells.has(key) && !reachableFromEdge.has(key)) {
+            capturedCells.add(key);
+            cells[r]?.[c]?.classList.add("is-captured");
+          }
+        }
+      }
+    };
+
     const renderPlayerCell = (r, c, isActive) => {
       const cell = cells[r]?.[c];
       if (!cell) return;
       const key = `${r},${c}`;
       if (isActive) {
-        capturedCells.add(key);
-        cell.classList.add("is-player-start", "is-captured");
+        if (capturedCells.has(key)) {
+          if (trailCells.size > 0) {
+            captureEnclosedAreas();
+          }
+          cell.classList.add("is-captured");
+        } else {
+          trailCells.add(key);
+          cell.classList.add("is-trail");
+        }
+        cell.classList.add("is-player-start");
         cell.textContent = "🧭";
         cell.setAttribute("aria-label", "Player current position");
       } else {
