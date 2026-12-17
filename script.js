@@ -64,8 +64,12 @@
     });
   }
 
+  const unlockedLevels = new Set([1]);
+
   levelCards.forEach((card) => {
     card.addEventListener("click", () => {
+      const lvl = Number(card.dataset.level);
+      if (!unlockedLevels.has(lvl)) return;
       levelCards.forEach((c) => c.classList.remove("is-selected"));
       card.classList.add("is-selected");
       const levelBadge = card.querySelector(".level-badge")?.textContent || "Level";
@@ -114,6 +118,14 @@
 
         if (currentLevel === 1 && pct >= 50 && !isGameOver) {
           isGameOver = true;
+          unlockedLevels.add(2);
+          const level2Card = document.querySelector('.level-card[data-level="2"]');
+          if (level2Card) {
+            level2Card.classList.remove("is-locked");
+            level2Card.disabled = false;
+            const statusEl = level2Card.querySelector(".level-status");
+            if (statusEl) statusEl.textContent = "Unlocked";
+          }
           if (finalScoreText) {
             finalScoreText.textContent = `Final Score: ${count * 100} (${pct}% Captured)`;
           }

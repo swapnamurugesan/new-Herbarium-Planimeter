@@ -377,6 +377,31 @@ body {
   color: var(--text-muted);
 }
 
+.level-status {
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-leaf-bright);
+}
+
+.level-card.is-locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: rgba(15, 32, 22, 0.55);
+}
+
+.level-card.is-locked:hover {
+  transform: none;
+  border-color: rgba(173, 224, 179, 0.25);
+  background: rgba(15, 32, 22, 0.55);
+}
+
+.level-card.is-locked .level-status {
+  color: #cbd5cb;
+}
+
 .back-btn {
   padding: 0.8rem 1.8rem;
   font-family: inherit;
