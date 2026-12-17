@@ -694,6 +694,19 @@ body {
   color: var(--accent-leaf-bright);
 }
 
+.level-completed-badge {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #08200f;
+  background: var(--accent-leaf-bright);
+  border-radius: 999px;
+}
+
 .game-over-desc {
   font-size: 0.92rem;
   color: var(--text-muted);

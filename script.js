@@ -11,8 +11,10 @@
   const gameOverOverlay = document.getElementById("gameOverOverlay");
   const retryBtn = document.getElementById("retryBtn");
   const levelCompleteOverlay = document.getElementById("levelCompleteOverlay");
+  const victoryTitle = document.getElementById("victoryTitle");
   const finalScoreText = document.getElementById("finalScoreText");
   const nextLevelBtn = document.getElementById("nextLevelBtn");
+  const returnMapBtn = document.getElementById("returnMapBtn");
   const hudLevel = document.getElementById("hudLevel");
   const hudPosition = document.getElementById("hudPosition");
   const hudTerritory = document.getElementById("hudTerritory");
@@ -224,22 +226,37 @@
           const leftPct = leftTotal ? Math.round((leftCap / leftTotal) * 100) : 0;
           const rightPct = rightTotal ? Math.round((rightCap / rightTotal) * 100) : 0;
           hudTerritory.textContent = `Left: ${leftPct}% | Right: ${rightPct}%`;
+
+          if (leftPct >= 60 && rightPct >= 60 && !isGameOver) {
+            isGameOver = true;
+            completedLevels.add(2);
+            localStorage.setItem(COMPLETED_KEY, JSON.stringify([...completedLevels]));
+            syncLevelCardsUI();
+            if (victoryTitle) victoryTitle.textContent = "Split Garden Mastered!";
+            if (finalScoreText) {
+              finalScoreText.textContent = `Final Score: ${count * 150} (Left ${leftPct}% | Right ${rightPct}%)`;
+            }
+            if (nextLevelBtn) nextLevelBtn.hidden = true;
+            if (returnMapBtn) returnMapBtn.hidden = false;
+            if (levelCompleteOverlay) levelCompleteOverlay.hidden = false;
+          }
         } else {
           hudTerritory.textContent = `${pct}% (${count}/${totalCells})`;
         }
 
-        if (pct >= getConfig().targetPct && !isGameOver) {
+        if (currentLevel === 1 && pct >= getConfig().targetPct && !isGameOver) {
           isGameOver = true;
           completedLevels.add(currentLevel);
           localStorage.setItem(COMPLETED_KEY, JSON.stringify([...completedLevels]));
-          if (currentLevel === 1) {
-            [1, 2, 3, 4, 5].forEach((lvl) => unlockedLevels.add(lvl));
-            localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedLevels]));
-          }
+          [1, 2, 3, 4, 5].forEach((lvl) => unlockedLevels.add(lvl));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedLevels]));
           syncLevelCardsUI();
+          if (victoryTitle) victoryTitle.textContent = "Level Completed!";
           if (finalScoreText) {
             finalScoreText.textContent = `Final Score: ${count * 100} (${pct}% Captured)`;
           }
+          if (nextLevelBtn) nextLevelBtn.hidden = false;
+          if (returnMapBtn) returnMapBtn.hidden = true;
           if (levelCompleteOverlay) {
             levelCompleteOverlay.hidden = false;
           }
@@ -486,6 +503,13 @@
 
     if (retryBtn) {
       retryBtn.addEventListener("click", resetBoard);
+    }
+
+    if (returnMapBtn) {
+      returnMapBtn.addEventListener("click", () => {
+        resetBoard();
+        document.querySelector(".level-grid")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
     }
 
     if (nextLevelBtn) {
