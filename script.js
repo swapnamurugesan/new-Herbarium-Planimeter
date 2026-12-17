@@ -192,6 +192,46 @@
           { row: 2, col: 6 },
         ],
       },
+      3: {
+        targetPct: 60,
+        guardSpeedMs: 480,
+        guardIcon: "🦉",
+        targetCells: ["0,8", "2,5", "5,8"],
+        obstacles: new Map([
+          ["0,2", "🌲"],
+          ["1,2", "🪵"],
+          ["3,1", "🌲"],
+          ["3,2", "🍄"],
+          ["1,4", "🌲"],
+          ["2,4", "🪵"],
+          ["4,4", "🌲"],
+          ["5,4", "🪵"],
+          ["0,6", "🌲"],
+          ["1,6", "🌲"],
+          ["3,6", "🪵"],
+          ["4,7", "🍄"],
+          ["2,8", "🌲"],
+        ]),
+        decorMap: new Map([
+          ["0,8", "✨"],
+          ["2,5", "✨"],
+          ["5,8", "✨"],
+          ["0,0", "🌿"],
+          ["5,0", "🌱"],
+        ]),
+        guardPath: [
+          { row: 0, col: 5 },
+          { row: 1, col: 5 },
+          { row: 2, col: 5 },
+          { row: 3, col: 5 },
+          { row: 4, col: 5 },
+          { row: 4, col: 6 },
+          { row: 4, col: 5 },
+          { row: 3, col: 5 },
+          { row: 2, col: 5 },
+          { row: 1, col: 5 },
+        ],
+      },
     };
 
     const getConfig = () => levelConfigs[currentLevel] || levelConfigs[1];
@@ -230,13 +270,35 @@
           if (leftPct >= 60 && rightPct >= 60 && !isGameOver) {
             isGameOver = true;
             completedLevels.add(2);
+            unlockedLevels.add(3);
             localStorage.setItem(COMPLETED_KEY, JSON.stringify([...completedLevels]));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedLevels]));
             syncLevelCardsUI();
             if (victoryTitle) victoryTitle.textContent = "Split Garden Mastered!";
             if (finalScoreText) {
               finalScoreText.textContent = `Final Score: ${count * 150} (Left ${leftPct}% | Right ${rightPct}%)`;
             }
-            if (nextLevelBtn) nextLevelBtn.hidden = true;
+            if (nextLevelBtn) nextLevelBtn.hidden = false;
+            if (returnMapBtn) returnMapBtn.hidden = false;
+            if (levelCompleteOverlay) levelCompleteOverlay.hidden = false;
+          }
+        } else if (currentLevel === 3) {
+          const targets = getConfig().targetCells || [];
+          const capturedTargets = targets.filter((k) => capturedCells.has(k)).length;
+          hudTerritory.textContent = `Glades: ${capturedTargets}/${targets.length} | ${pct}%`;
+
+          if (capturedTargets === targets.length && pct >= getConfig().targetPct && !isGameOver) {
+            isGameOver = true;
+            completedLevels.add(3);
+            unlockedLevels.add(4);
+            localStorage.setItem(COMPLETED_KEY, JSON.stringify([...completedLevels]));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedLevels]));
+            syncLevelCardsUI();
+            if (victoryTitle) victoryTitle.textContent = "Forest Maze Conquered!";
+            if (finalScoreText) {
+              finalScoreText.textContent = `Final Score: ${count * 200} (All 3 Glades | ${pct}%)`;
+            }
+            if (nextLevelBtn) nextLevelBtn.hidden = false;
             if (returnMapBtn) returnMapBtn.hidden = false;
             if (levelCompleteOverlay) levelCompleteOverlay.hidden = false;
           }
@@ -244,19 +306,23 @@
           hudTerritory.textContent = `${pct}% (${count}/${totalCells})`;
         }
 
-        if (currentLevel === 1 && pct >= getConfig().targetPct && !isGameOver) {
+        if ((currentLevel === 1 || currentLevel >= 4) && pct >= getConfig().targetPct && !isGameOver) {
           isGameOver = true;
           completedLevels.add(currentLevel);
           localStorage.setItem(COMPLETED_KEY, JSON.stringify([...completedLevels]));
-          [1, 2, 3, 4, 5].forEach((lvl) => unlockedLevels.add(lvl));
+          if (currentLevel === 1) {
+            [1, 2, 3, 4, 5].forEach((lvl) => unlockedLevels.add(lvl));
+          } else if (currentLevel < 5) {
+            unlockedLevels.add(currentLevel + 1);
+          }
           localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedLevels]));
           syncLevelCardsUI();
           if (victoryTitle) victoryTitle.textContent = "Level Completed!";
           if (finalScoreText) {
             finalScoreText.textContent = `Final Score: ${count * 100} (${pct}% Captured)`;
           }
-          if (nextLevelBtn) nextLevelBtn.hidden = false;
-          if (returnMapBtn) returnMapBtn.hidden = true;
+          if (nextLevelBtn) nextLevelBtn.hidden = currentLevel >= 5;
+          if (returnMapBtn) returnMapBtn.hidden = false;
           if (levelCompleteOverlay) {
             levelCompleteOverlay.hidden = false;
           }
@@ -479,6 +545,7 @@
       capturedCells.clear();
       trailCells.clear();
       gameGrid.classList.toggle("theme-level-2", currentLevel === 2);
+      gameGrid.classList.toggle("theme-level-3", currentLevel === 3);
       const cfg = getConfig();
       for (let r = 0; r < rows; r += 1) {
         for (let c = 0; c < cols; c += 1) {
@@ -516,15 +583,22 @@
 
     if (nextLevelBtn) {
       nextLevelBtn.addEventListener("click", () => {
-        currentLevel = 2;
+        const nextLvl = Math.min(5, currentLevel + 1);
+        if (!unlockedLevels.has(nextLvl)) return;
+        currentLevel = nextLvl;
+        let nextName = `Level ${nextLvl}`;
         levelCards.forEach((c) => {
-          c.classList.toggle("is-selected", c.dataset.level === "2");
+          const isMatch = Number(c.dataset.level) === nextLvl;
+          c.classList.toggle("is-selected", isMatch);
+          if (isMatch) {
+            nextName = c.querySelector(".level-name")?.textContent || nextName;
+          }
         });
         if (hudLevel) {
-          hudLevel.textContent = "Level 2: Split Garden";
+          hudLevel.textContent = `Level ${nextLvl}: ${nextName}`;
         }
         if (levelStatus) {
-          levelStatus.textContent = "Prepared: Split Garden";
+          levelStatus.textContent = `Prepared: ${nextName}`;
           levelStatus.classList.add("is-visible");
         }
         resetBoard();
