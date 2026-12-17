@@ -599,6 +599,12 @@ body {
   box-shadow: 0 0 14px rgba(235, 95, 82, 0.55);
 }
 
+.grid-cell.is-obstacle {
+  background: linear-gradient(145deg, #2d3b32, #1b241e);
+  border-color: rgba(160, 178, 165, 0.35);
+  cursor: not-allowed;
+}
+
 .guard-warning {
   min-height: 1.3em;
   margin-bottom: 0.5rem;

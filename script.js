@@ -96,17 +96,56 @@
     const trailCells = new Set();
     const cells = [];
     let isGameOver = false;
-    const decorMap = new Map([
-      ["0,0", "🌿"],
-      ["0,9", "🍃"],
-      ["1,4", "🌱"],
-      ["2,7", "🪴"],
-      ["3,3", "🌿"],
-      ["4,8", "🌱"],
-      ["5,0", "🍃"],
-      ["5,5", "🌿"],
-      ["5,9", "🪴"],
-    ]);
+
+    const levelConfigs = {
+      1: {
+        targetPct: 50,
+        guardSpeedMs: 750,
+        obstacles: new Set(),
+        decorMap: new Map([
+          ["0,0", "🌿"],
+          ["0,9", "🍃"],
+          ["1,4", "🌱"],
+          ["2,7", "🪴"],
+          ["3,3", "🌿"],
+          ["4,8", "🌱"],
+          ["5,0", "🍃"],
+          ["5,5", "🌿"],
+          ["5,9", "🪴"],
+        ]),
+        guardPath: [
+          { row: 1, col: 5 },
+          { row: 1, col: 6 },
+          { row: 2, col: 6 },
+          { row: 3, col: 6 },
+          { row: 3, col: 5 },
+          { row: 2, col: 5 },
+        ],
+      },
+      2: {
+        targetPct: 60,
+        guardSpeedMs: 520,
+        obstacles: new Set(["0,4", "1,4", "4,4", "5,4", "1,1", "4,7"]),
+        decorMap: new Map([
+          ["0,0", "🌿"],
+          ["0,9", "🪴"],
+          ["2,2", "🌱"],
+          ["3,7", "🍃"],
+          ["5,0", "🌱"],
+          ["5,9", "🌿"],
+        ]),
+        guardPath: [
+          { row: 1, col: 6 },
+          { row: 1, col: 8 },
+          { row: 2, col: 8 },
+          { row: 4, col: 8 },
+          { row: 4, col: 6 },
+          { row: 2, col: 6 },
+        ],
+      },
+    };
+
+    const getConfig = () => levelConfigs[currentLevel] || levelConfigs[1];
 
     const updateHud = () => {
       if (hudPosition) {
@@ -117,15 +156,17 @@
         const pct = Math.round((count / totalCells) * 100);
         hudTerritory.textContent = `${pct}% (${count}/${totalCells})`;
 
-        if (currentLevel === 1 && pct >= 50 && !isGameOver) {
+        if (pct >= getConfig().targetPct && !isGameOver) {
           isGameOver = true;
-          unlockedLevels.add(2);
-          const level2Card = document.querySelector('.level-card[data-level="2"]');
-          if (level2Card) {
-            level2Card.classList.remove("is-locked");
-            level2Card.disabled = false;
-            const statusEl = level2Card.querySelector(".level-status");
-            if (statusEl) statusEl.textContent = "Unlocked";
+          if (currentLevel === 1) {
+            unlockedLevels.add(2);
+            const level2Card = document.querySelector('.level-card[data-level="2"]');
+            if (level2Card) {
+              level2Card.classList.remove("is-locked");
+              level2Card.disabled = false;
+              const statusEl = level2Card.querySelector(".level-status");
+              if (statusEl) statusEl.textContent = "Unlocked";
+            }
           }
           if (finalScoreText) {
             finalScoreText.textContent = `Final Score: ${count * 100} (${pct}% Captured)`;
@@ -221,7 +262,9 @@
       } else {
         cell.classList.remove("is-player-start");
         cell.removeAttribute("aria-label");
-        cell.textContent = decorMap.get(key) || "";
+        cell.textContent = getConfig().obstacles.has(key)
+          ? "🪨"
+          : getConfig().decorMap.get(key) || "";
       }
       updateHud();
     };
@@ -233,7 +276,7 @@
         cell.className = "grid-cell";
         cell.setAttribute("role", "gridcell");
 
-        if (decorMap.has(`${r},${c}`)) {
+        if (getConfig().decorMap.has(`${r},${c}`)) {
           cell.classList.add("is-decor");
         }
 
@@ -260,7 +303,13 @@
       const nextRow = playerPos.row + delta.dr;
       const nextCol = playerPos.col + delta.dc;
 
-      if (nextRow < 0 || nextRow >= rows || nextCol < 0 || nextCol >= cols) {
+      if (
+        nextRow < 0 ||
+        nextRow >= rows ||
+        nextCol < 0 ||
+        nextCol >= cols ||
+        getConfig().obstacles.has(`${nextRow},${nextCol}`)
+      ) {
         return;
       }
 
@@ -272,14 +321,6 @@
     });
 
     // Simple patrolling guard moving between fixed positions
-    const guardPath = [
-      { row: 1, col: 5 },
-      { row: 1, col: 6 },
-      { row: 2, col: 6 },
-      { row: 3, col: 6 },
-      { row: 3, col: 5 },
-      { row: 2, col: 5 },
-    ];
     let guardIndex = 0;
 
     const renderGuardCell = (pos, isActive) => {
@@ -294,13 +335,16 @@
         if (pos.row === playerPos.row && pos.col === playerPos.col) {
           cell.textContent = "🧭";
         } else {
-          cell.textContent = decorMap.get(key) || "";
+          cell.textContent = getConfig().obstacles.has(key)
+            ? "🪨"
+            : getConfig().decorMap.get(key) || "";
         }
       }
     };
 
     const checkGuardProximity = () => {
-      const g = guardPath[guardIndex];
+      const guardPath = getConfig().guardPath;
+      const g = guardPath[guardIndex % guardPath.length];
       const dist = Math.abs(playerPos.row - g.row) + Math.abs(playerPos.col - g.col);
 
       if (dist === 0) {
@@ -322,14 +366,21 @@
       }
     };
 
-    renderGuardCell(guardPath[guardIndex], true);
-    setInterval(() => {
-      if (!gameScreen || gameScreen.hidden || isGameOver) return;
-      renderGuardCell(guardPath[guardIndex], false);
-      guardIndex = (guardIndex + 1) % guardPath.length;
-      renderGuardCell(guardPath[guardIndex], true);
-      checkGuardProximity();
-    }, 750);
+    let guardTimer = null;
+    const startGuardPatrol = () => {
+      if (guardTimer) clearInterval(guardTimer);
+      guardTimer = setInterval(() => {
+        if (!gameScreen || gameScreen.hidden || isGameOver) return;
+        const guardPath = getConfig().guardPath;
+        renderGuardCell(guardPath[guardIndex % guardPath.length], false);
+        guardIndex = (guardIndex + 1) % guardPath.length;
+        renderGuardCell(guardPath[guardIndex], true);
+        checkGuardProximity();
+      }, getConfig().guardSpeedMs);
+    };
+
+    renderGuardCell(getConfig().guardPath[guardIndex], true);
+    startGuardPatrol();
 
     const resetBoard = () => {
       isGameOver = false;
@@ -341,11 +392,19 @@
       }
       capturedCells.clear();
       trailCells.clear();
+      const cfg = getConfig();
       for (let r = 0; r < rows; r += 1) {
         for (let c = 0; c < cols; c += 1) {
           const cell = cells[r][c];
-          cell.classList.remove("is-captured", "is-trail", "is-player-start", "is-guard");
-          cell.textContent = decorMap.get(`${r},${c}`) || "";
+          const key = `${r},${c}`;
+          cell.classList.remove("is-captured", "is-trail", "is-player-start", "is-guard", "is-obstacle", "is-decor");
+          if (cfg.obstacles.has(key)) {
+            cell.classList.add("is-obstacle");
+            cell.textContent = "🪨";
+          } else {
+            if (cfg.decorMap.has(key)) cell.classList.add("is-decor");
+            cell.textContent = cfg.decorMap.get(key) || "";
+          }
         }
       }
       playerPos.row = 2;
@@ -353,7 +412,8 @@
       capturedCells.add(`${playerPos.row},${playerPos.col}`);
       renderPlayerCell(playerPos.row, playerPos.col, true);
       guardIndex = 0;
-      renderGuardCell(guardPath[guardIndex], true);
+      renderGuardCell(cfg.guardPath[guardIndex], true);
+      startGuardPatrol();
     };
 
     if (retryBtn) {
@@ -367,10 +427,10 @@
           c.classList.toggle("is-selected", c.dataset.level === "2");
         });
         if (hudLevel) {
-          hudLevel.textContent = "Level 2: Fern Conservatory";
+          hudLevel.textContent = "Level 2: Split Garden";
         }
         if (levelStatus) {
-          levelStatus.textContent = "Prepared: Fern Conservatory";
+          levelStatus.textContent = "Prepared: Split Garden";
           levelStatus.classList.add("is-visible");
         }
         resetBoard();
