@@ -1,6 +1,11 @@
 (() => {
+  const startScreen = document.getElementById("startScreen");
+  const gameScreen = document.getElementById("gameScreen");
   const startBtn = document.getElementById("startBtn");
+  const backHomeBtn = document.getElementById("backHomeBtn");
   const statusNote = document.getElementById("statusNote");
+  const levelStatus = document.getElementById("levelStatus");
+  const levelCards = document.querySelectorAll(".level-card");
   const particlesContainer = document.getElementById("ambientParticles");
   const greenhouseArch = document.querySelector(".greenhouse-arch");
 
@@ -30,14 +35,34 @@
     });
   }
 
-  if (startBtn && statusNote) {
+  if (startBtn && startScreen && gameScreen) {
     startBtn.addEventListener("click", () => {
-      statusNote.textContent = "Entering the conservatory...";
-      statusNote.classList.add("is-visible");
-      startBtn.disabled = true;
-
-      // Placeholder hook for transitioning into the main game view
+      startScreen.hidden = true;
+      gameScreen.hidden = false;
+      if (statusNote) {
+        statusNote.textContent = "";
+        statusNote.classList.remove("is-visible");
+      }
       window.dispatchEvent(new CustomEvent("herbarium:start"));
     });
   }
+
+  if (backHomeBtn && startScreen && gameScreen) {
+    backHomeBtn.addEventListener("click", () => {
+      gameScreen.hidden = true;
+      startScreen.hidden = false;
+    });
+  }
+
+  levelCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      levelCards.forEach((c) => c.classList.remove("is-selected"));
+      card.classList.add("is-selected");
+      const levelName = card.querySelector(".level-name")?.textContent || "Selected";
+      if (levelStatus) {
+        levelStatus.textContent = `Prepared: ${levelName}`;
+        levelStatus.classList.add("is-visible");
+      }
+    });
+  });
 })();
