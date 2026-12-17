@@ -101,7 +101,7 @@
       1: {
         targetPct: 50,
         guardSpeedMs: 750,
-        obstacles: new Set(),
+        obstacles: new Map(),
         decorMap: new Map([
           ["0,0", "🌿"],
           ["0,9", "🍃"],
@@ -125,7 +125,17 @@
       2: {
         targetPct: 60,
         guardSpeedMs: 520,
-        obstacles: new Set(["0,4", "1,4", "4,4", "5,4", "1,1", "4,7"]),
+        obstacles: new Map([
+          ["0,4", "🪨"],
+          ["1,4", "🌵"],
+          ["4,4", "🌵"],
+          ["5,4", "🪨"],
+          ["1,1", "🪨"],
+          ["3,2", "⬛"],
+          ["0,7", "⬛"],
+          ["3,7", "🌵"],
+          ["4,7", "🪨"],
+        ]),
         decorMap: new Map([
           ["0,0", "🌿"],
           ["0,9", "🪴"],
@@ -262,9 +272,8 @@
       } else {
         cell.classList.remove("is-player-start");
         cell.removeAttribute("aria-label");
-        cell.textContent = getConfig().obstacles.has(key)
-          ? "🪨"
-          : getConfig().decorMap.get(key) || "";
+        cell.textContent =
+          getConfig().obstacles.get(key) || getConfig().decorMap.get(key) || "";
       }
       updateHud();
     };
@@ -335,9 +344,8 @@
         if (pos.row === playerPos.row && pos.col === playerPos.col) {
           cell.textContent = "🧭";
         } else {
-          cell.textContent = getConfig().obstacles.has(key)
-            ? "🪨"
-            : getConfig().decorMap.get(key) || "";
+          cell.textContent =
+            getConfig().obstacles.get(key) || getConfig().decorMap.get(key) || "";
         }
       }
     };
@@ -400,7 +408,7 @@
           cell.classList.remove("is-captured", "is-trail", "is-player-start", "is-guard", "is-obstacle", "is-decor");
           if (cfg.obstacles.has(key)) {
             cell.classList.add("is-obstacle");
-            cell.textContent = "🪨";
+            cell.textContent = cfg.obstacles.get(key);
           } else {
             if (cfg.decorMap.has(key)) cell.classList.add("is-decor");
             cell.textContent = cfg.decorMap.get(key) || "";
