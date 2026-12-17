@@ -64,8 +64,34 @@
     });
   }
 
-  const unlockedLevels = new Set([1]);
+  const STORAGE_KEY = "herbarium_unlocked_levels";
+  const COMPLETED_KEY = "herbarium_completed_levels";
+  const savedLevels = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[1]");
+  const savedCompleted = JSON.parse(localStorage.getItem(COMPLETED_KEY) || "[]");
+  const unlockedLevels = new Set(Array.isArray(savedLevels) && savedLevels.length ? savedLevels : [1]);
+  const completedLevels = new Set(Array.isArray(savedCompleted) ? savedCompleted : []);
   let currentLevel = 1;
+
+  const syncLevelCardsUI = () => {
+    levelCards.forEach((card) => {
+      const lvl = Number(card.dataset.level);
+      const isUnlocked = unlockedLevels.has(lvl);
+      const isCompleted = completedLevels.has(lvl);
+      card.classList.toggle("is-locked", !isUnlocked);
+      card.disabled = !isUnlocked;
+      const statusEl = card.querySelector(".level-status");
+      if (statusEl) {
+        if (!isUnlocked) {
+          statusEl.textContent = "🔒 Locked";
+        } else if (isCompleted) {
+          statusEl.textContent = "✓ Completed";
+        } else {
+          statusEl.textContent = "Unlocked";
+        }
+      }
+    });
+  };
+  syncLevelCardsUI();
 
   levelCards.forEach((card) => {
     card.addEventListener("click", () => {
@@ -82,6 +108,9 @@
       if (levelStatus) {
         levelStatus.textContent = `Prepared: ${levelName}`;
         levelStatus.classList.add("is-visible");
+      }
+      if (typeof resetBoard === "function") {
+        resetBoard();
       }
     });
   });
@@ -164,20 +193,42 @@
       if (hudTerritory) {
         const count = capturedCells.size;
         const pct = Math.round((count / totalCells) * 100);
-        hudTerritory.textContent = `${pct}% (${count}/${totalCells})`;
+
+        if (currentLevel === 2) {
+          const obs = getConfig().obstacles;
+          let leftTotal = 0;
+          let leftCap = 0;
+          let rightTotal = 0;
+          let rightCap = 0;
+          for (let r = 0; r < rows; r += 1) {
+            for (let c = 0; c < cols; c += 1) {
+              const k = `${r},${c}`;
+              if (obs.has(k)) continue;
+              if (c < 4) {
+                leftTotal += 1;
+                if (capturedCells.has(k)) leftCap += 1;
+              } else if (c > 4) {
+                rightTotal += 1;
+                if (capturedCells.has(k)) rightCap += 1;
+              }
+            }
+          }
+          const leftPct = leftTotal ? Math.round((leftCap / leftTotal) * 100) : 0;
+          const rightPct = rightTotal ? Math.round((rightCap / rightTotal) * 100) : 0;
+          hudTerritory.textContent = `Left: ${leftPct}% | Right: ${rightPct}%`;
+        } else {
+          hudTerritory.textContent = `${pct}% (${count}/${totalCells})`;
+        }
 
         if (pct >= getConfig().targetPct && !isGameOver) {
           isGameOver = true;
+          completedLevels.add(currentLevel);
+          localStorage.setItem(COMPLETED_KEY, JSON.stringify([...completedLevels]));
           if (currentLevel === 1) {
-            unlockedLevels.add(2);
-            const level2Card = document.querySelector('.level-card[data-level="2"]');
-            if (level2Card) {
-              level2Card.classList.remove("is-locked");
-              level2Card.disabled = false;
-              const statusEl = level2Card.querySelector(".level-status");
-              if (statusEl) statusEl.textContent = "Unlocked";
-            }
+            [1, 2, 3, 4, 5].forEach((lvl) => unlockedLevels.add(lvl));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedLevels]));
           }
+          syncLevelCardsUI();
           if (finalScoreText) {
             finalScoreText.textContent = `Final Score: ${count * 100} (${pct}% Captured)`;
           }

@@ -366,6 +366,24 @@ body {
   color: var(--accent-leaf-bright);
 }
 
+.level-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.level-difficulty {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(116, 212, 130, 0.16);
+  border: 1px solid rgba(116, 212, 130, 0.3);
+  color: var(--text-primary);
+}
+
 .level-name {
   font-size: 1.05rem;
   font-weight: 700;
