@@ -71,7 +71,8 @@
   if (gameGrid) {
     const cols = 10;
     const rows = 6;
-    const playerStart = { row: 2, col: 1 };
+    const playerPos = { row: 2, col: 1 };
+    const cells = [];
     const decorMap = new Map([
       ["0,0", "🌿"],
       ["0,9", "🍃"],
@@ -84,23 +85,63 @@
       ["5,9", "🪴"],
     ]);
 
+    const renderPlayerCell = (r, c, isActive) => {
+      const cell = cells[r]?.[c];
+      if (!cell) return;
+      const key = `${r},${c}`;
+      if (isActive) {
+        cell.classList.add("is-player-start");
+        cell.textContent = "🧭";
+        cell.setAttribute("aria-label", "Player current position");
+      } else {
+        cell.classList.remove("is-player-start");
+        cell.removeAttribute("aria-label");
+        cell.textContent = decorMap.get(key) || "";
+      }
+    };
+
     for (let r = 0; r < rows; r += 1) {
+      cells[r] = [];
       for (let c = 0; c < cols; c += 1) {
         const cell = document.createElement("div");
         cell.className = "grid-cell";
         cell.setAttribute("role", "gridcell");
 
-        if (r === playerStart.row && c === playerStart.col) {
-          cell.classList.add("is-player-start");
-          cell.textContent = "🧭";
-          cell.setAttribute("aria-label", "Player starting position");
-        } else if (decorMap.has(`${r},${c}`)) {
+        if (decorMap.has(`${r},${c}`)) {
           cell.classList.add("is-decor");
-          cell.textContent = decorMap.get(`${r},${c}`);
         }
 
+        cells[r][c] = cell;
         gameGrid.appendChild(cell);
+        renderPlayerCell(r, c, r === playerPos.row && c === playerPos.col);
       }
     }
+
+    window.addEventListener("keydown", (event) => {
+      if (!gameScreen || gameScreen.hidden) return;
+
+      const moves = {
+        ArrowUp: { dr: -1, dc: 0 },
+        ArrowDown: { dr: 1, dc: 0 },
+        ArrowLeft: { dr: 0, dc: -1 },
+        ArrowRight: { dr: 0, dc: 1 },
+      };
+
+      const delta = moves[event.key];
+      if (!delta) return;
+
+      event.preventDefault();
+      const nextRow = playerPos.row + delta.dr;
+      const nextCol = playerPos.col + delta.dc;
+
+      if (nextRow < 0 || nextRow >= rows || nextCol < 0 || nextCol >= cols) {
+        return;
+      }
+
+      renderPlayerCell(playerPos.row, playerPos.col, false);
+      playerPos.row = nextRow;
+      playerPos.col = nextCol;
+      renderPlayerCell(playerPos.row, playerPos.col, true);
+    });
   }
 })();
