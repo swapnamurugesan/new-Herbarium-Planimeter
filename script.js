@@ -6,6 +6,7 @@
   const statusNote = document.getElementById("statusNote");
   const levelStatus = document.getElementById("levelStatus");
   const levelCards = document.querySelectorAll(".level-card");
+  const gameGrid = document.getElementById("gameGrid");
   const particlesContainer = document.getElementById("ambientParticles");
   const greenhouseArch = document.querySelector(".greenhouse-arch");
 
@@ -65,4 +66,41 @@
       }
     });
   });
+
+  // Render rectangular 10x6 Herbarium Planimeter grid with botanical decorations & player start
+  if (gameGrid) {
+    const cols = 10;
+    const rows = 6;
+    const playerStart = { row: 2, col: 1 };
+    const decorMap = new Map([
+      ["0,0", "🌿"],
+      ["0,9", "🍃"],
+      ["1,4", "🌱"],
+      ["2,7", "🪴"],
+      ["3,3", "🌿"],
+      ["4,8", "🌱"],
+      ["5,0", "🍃"],
+      ["5,5", "🌿"],
+      ["5,9", "🪴"],
+    ]);
+
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const cell = document.createElement("div");
+        cell.className = "grid-cell";
+        cell.setAttribute("role", "gridcell");
+
+        if (r === playerStart.row && c === playerStart.col) {
+          cell.classList.add("is-player-start");
+          cell.textContent = "🧭";
+          cell.setAttribute("aria-label", "Player starting position");
+        } else if (decorMap.has(`${r},${c}`)) {
+          cell.classList.add("is-decor");
+          cell.textContent = decorMap.get(`${r},${c}`);
+        }
+
+        gameGrid.appendChild(cell);
+      }
+    }
+  }
 })();
