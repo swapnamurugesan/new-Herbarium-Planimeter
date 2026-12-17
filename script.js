@@ -172,7 +172,7 @@
           ["0,0", "🌿"],
           ["0,9", "🪴"],
           ["2,2", "🌱"],
-          ["3,7", "🍃"],
+          ["3,8", "🍃"],
           ["5,0", "🌱"],
           ["5,9", "🌿"],
         ]),
@@ -275,6 +275,8 @@
       trailCells.clear();
 
       // Flood-fill from grid edges to find uncaptured cells that are NOT enclosed
+      const obstacles = getConfig().obstacles;
+      const isBlocked = (k) => capturedCells.has(k) || obstacles.has(k);
       const reachableFromEdge = new Set();
       const queue = [];
 
@@ -282,7 +284,7 @@
         for (let c = 0; c < cols; c += 1) {
           const isEdge = r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
           const key = `${r},${c}`;
-          if (isEdge && !capturedCells.has(key)) {
+          if (isEdge && !isBlocked(key)) {
             reachableFromEdge.add(key);
             queue.push([r, c]);
           }
@@ -307,7 +309,7 @@
             nr < rows &&
             nc >= 0 &&
             nc < cols &&
-            !capturedCells.has(nKey) &&
+            !isBlocked(nKey) &&
             !reachableFromEdge.has(nKey)
           ) {
             reachableFromEdge.add(nKey);
@@ -316,11 +318,11 @@
         }
       }
 
-      // Any uncaptured cell not reachable from the edge is enclosed -> capture it
+      // Any uncaptured, non-obstacle cell not reachable from the edge is enclosed -> capture it
       for (let r = 0; r < rows; r += 1) {
         for (let c = 0; c < cols; c += 1) {
           const key = `${r},${c}`;
-          if (!capturedCells.has(key) && !reachableFromEdge.has(key)) {
+          if (!isBlocked(key) && !reachableFromEdge.has(key)) {
             capturedCells.add(key);
             cells[r]?.[c]?.classList.add("is-captured");
           }
