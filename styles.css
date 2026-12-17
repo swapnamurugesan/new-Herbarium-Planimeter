@@ -516,3 +516,56 @@ body {
     border-radius: 5px;
   }
 }
+
+/* Game HUD */
+.game-hud {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.5rem 0 0.85rem;
+  padding: 0.9rem 1rem;
+  background: rgba(13, 34, 21, 0.75);
+  border: 1px solid rgba(173, 224, 179, 0.25);
+  border-radius: 18px;
+  text-align: left;
+}
+
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.hud-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hud-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent-leaf-bright);
+}
+
+.hud-instruction {
+  grid-column: 1 / -1;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(173, 224, 179, 0.16);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.grid-cell.is-captured {
+  background: linear-gradient(145deg, rgba(64, 145, 86, 0.78), rgba(37, 96, 54, 0.88));
+  border-color: rgba(173, 224, 179, 0.42);
+}
+
+@media (max-width: 600px) {
+  .game-hud {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+}

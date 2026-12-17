@@ -7,6 +7,9 @@
   const levelStatus = document.getElementById("levelStatus");
   const levelCards = document.querySelectorAll(".level-card");
   const gameGrid = document.getElementById("gameGrid");
+  const hudLevel = document.getElementById("hudLevel");
+  const hudPosition = document.getElementById("hudPosition");
+  const hudTerritory = document.getElementById("hudTerritory");
   const particlesContainer = document.getElementById("ambientParticles");
   const greenhouseArch = document.querySelector(".greenhouse-arch");
 
@@ -59,7 +62,11 @@
     card.addEventListener("click", () => {
       levelCards.forEach((c) => c.classList.remove("is-selected"));
       card.classList.add("is-selected");
+      const levelBadge = card.querySelector(".level-badge")?.textContent || "Level";
       const levelName = card.querySelector(".level-name")?.textContent || "Selected";
+      if (hudLevel) {
+        hudLevel.textContent = `${levelBadge}: ${levelName}`;
+      }
       if (levelStatus) {
         levelStatus.textContent = `Prepared: ${levelName}`;
         levelStatus.classList.add("is-visible");
@@ -71,7 +78,9 @@
   if (gameGrid) {
     const cols = 10;
     const rows = 6;
+    const totalCells = cols * rows;
     const playerPos = { row: 2, col: 1 };
+    const capturedCells = new Set([`${playerPos.row},${playerPos.col}`]);
     const cells = [];
     const decorMap = new Map([
       ["0,0", "🌿"],
@@ -85,12 +94,24 @@
       ["5,9", "🪴"],
     ]);
 
+    const updateHud = () => {
+      if (hudPosition) {
+        hudPosition.textContent = `Row ${playerPos.row + 1}, Col ${playerPos.col + 1}`;
+      }
+      if (hudTerritory) {
+        const count = capturedCells.size;
+        const pct = Math.round((count / totalCells) * 100);
+        hudTerritory.textContent = `${pct}% (${count}/${totalCells})`;
+      }
+    };
+
     const renderPlayerCell = (r, c, isActive) => {
       const cell = cells[r]?.[c];
       if (!cell) return;
       const key = `${r},${c}`;
       if (isActive) {
-        cell.classList.add("is-player-start");
+        capturedCells.add(key);
+        cell.classList.add("is-player-start", "is-captured");
         cell.textContent = "🧭";
         cell.setAttribute("aria-label", "Player current position");
       } else {
@@ -98,6 +119,7 @@
         cell.removeAttribute("aria-label");
         cell.textContent = decorMap.get(key) || "";
       }
+      updateHud();
     };
 
     for (let r = 0; r < rows; r += 1) {
