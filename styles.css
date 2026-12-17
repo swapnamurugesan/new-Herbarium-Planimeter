@@ -467,8 +467,44 @@ body {
 .grid-cell.is-player-start {
   background: linear-gradient(145deg, #52b765, #2b7a3d);
   border: 2px solid #d4f5c5;
-  box-shadow: 0 0 16px rgba(116, 212, 130, 0.65);
+  box-shadow:
+    0 0 18px rgba(116, 212, 130, 0.85),
+    0 0 32px rgba(82, 183, 101, 0.45);
   position: relative;
+  z-index: 1;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+  animation:
+    playerStep 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    playerGlow 2.2s ease-in-out infinite;
+}
+
+@keyframes playerStep {
+  0% {
+    transform: scale(0.84);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes playerGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 14px rgba(116, 212, 130, 0.75),
+      0 0 28px rgba(82, 183, 101, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 0 22px rgba(212, 245, 197, 0.95),
+      0 0 40px rgba(116, 212, 130, 0.65);
+  }
 }
 
 @media (max-width: 520px) {
