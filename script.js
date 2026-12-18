@@ -21,6 +21,7 @@
   const forestMazeGrid = document.getElementById("forestMazeGrid");
   const forestPlayerPos = document.getElementById("forestPlayerPos");
   const forestTimer = document.getElementById("forestTimer");
+  const forestKeys = document.getElementById("forestKeys");
   const forestScore = document.getElementById("forestScore");
   const forestStatus = document.getElementById("forestStatus");
   const forestOverlay = document.getElementById("forestOverlay");
@@ -673,6 +674,10 @@
     const fCells = [];
     const fPlayer = { row: 0, col: 0 };
     const fGuard = { row: 2, col: 6 };
+    const fSafeZones = new Set(["2,1", "4,6"]);
+    const fHiddenPaths = new Set(["0,4", "5,6"]);
+    const fKeyLocations = ["0,5", "4,2"];
+    const fCollectedKeys = new Set();
     let fEnded = false;
     let fSeconds = 0;
 
@@ -687,9 +692,13 @@
         if (fObstacles.has(key)) {
           cell.classList.add("is-obstacle");
           cell.textContent = fObstacles.get(key);
+        } else if (fSafeZones.has(key)) {
+          cell.classList.add("is-safe-zone");
+        } else if (fHiddenPaths.has(key)) {
+          cell.classList.add("is-hidden-path");
         } else if (r === fExit.row && c === fExit.col) {
           cell.classList.add("is-exit");
-          cell.textContent = "🚪";
+          cell.textContent = "🔒";
         }
         fCells[r][c] = cell;
         forestMazeGrid.appendChild(cell);
@@ -710,12 +719,21 @@
             cell.textContent = "🦉";
           } else if (fObstacles.has(key)) {
             cell.textContent = fObstacles.get(key);
+          } else if (fKeyLocations.includes(key) && !fCollectedKeys.has(key)) {
+            cell.textContent = "🗝️";
+          } else if (fSafeZones.has(key)) {
+            cell.textContent = "🛡️";
+          } else if (fHiddenPaths.has(key)) {
+            cell.textContent = "🌫️";
           } else if (r === fExit.row && c === fExit.col) {
-            cell.textContent = "🚪";
+            cell.textContent = fCollectedKeys.size === fKeyLocations.length ? "🚪" : "🔒";
           } else {
             cell.textContent = "";
           }
         }
+      }
+      if (forestKeys) {
+        forestKeys.textContent = `${fCollectedKeys.size} / ${fKeyLocations.length}`;
       }
       if (forestPlayerPos) {
         forestPlayerPos.textContent = `Row ${fPlayer.row + 1}, Col ${fPlayer.col + 1}`;
@@ -723,7 +741,24 @@
     };
 
     const checkForestOutcome = () => {
-      if (fPlayer.row === fExit.row && fPlayer.col === fExit.col) {
+      const pKey = `${fPlayer.row},${fPlayer.col}`;
+      if (fKeyLocations.includes(pKey) && !fCollectedKeys.has(pKey)) {
+        fCollectedKeys.add(pKey);
+        if (forestStatus) {
+          forestStatus.textContent =
+            fCollectedKeys.size === fKeyLocations.length
+              ? "🔓 Exit Gate unlocked! Head to (6, 10)!"
+              : "🗝️ Key collected! Find the remaining key.";
+          forestStatus.classList.add("is-visible");
+        }
+        renderForestEntities();
+      }
+
+      if (
+        fPlayer.row === fExit.row &&
+        fPlayer.col === fExit.col &&
+        fCollectedKeys.size === fKeyLocations.length
+      ) {
         fEnded = true;
         completedLevels.add(3);
         unlockedLevels.add(4);
@@ -740,7 +775,11 @@
         if (forestRetryBtn) forestRetryBtn.hidden = true;
         if (forestNextBtn) forestNextBtn.hidden = false;
         if (forestOverlay) forestOverlay.hidden = false;
-      } else if (fPlayer.row === fGuard.row && fPlayer.col === fGuard.col) {
+      } else if (
+        fPlayer.row === fGuard.row &&
+        fPlayer.col === fGuard.col &&
+        !fSafeZones.has(pKey)
+      ) {
         fEnded = true;
         if (forestOverlayTitle) {
           forestOverlayTitle.textContent = "Caught!";
@@ -756,6 +795,7 @@
     resetForestMaze = () => {
       fEnded = false;
       fSeconds = 0;
+      fCollectedKeys.clear();
       fPlayer.row = 0;
       fPlayer.col = 0;
       fGuard.row = 2;
@@ -798,30 +838,52 @@
       if (forestScore) forestScore.textContent = String(getForestScore());
     }, 1000);
 
-    // Guardian actively chases the player every 600ms
-    setInterval(() => {
-      if (forestMazeScreen.hidden || fEnded) return;
+    // Guardian intelligently chases the player using BFS shortest-path around obstacles
+    const getNextGuardianStep = () => {
       const dirs = [
         [-1, 0],
         [1, 0],
         [0, -1],
         [0, 1],
       ];
-      let best = { row: fGuard.row, col: fGuard.col };
-      let bestDist = Infinity;
-      for (const [dr, dc] of dirs) {
-        const nr = fGuard.row + dr;
-        const nc = fGuard.col + dc;
-        if (nr >= 0 && nr < fRows && nc >= 0 && nc < fCols && !fObstacles.has(`${nr},${nc}`)) {
-          const dist = Math.abs(nr - fPlayer.row) + Math.abs(nc - fPlayer.col);
-          if (dist < bestDist) {
-            bestDist = dist;
-            best = { row: nr, col: nc };
+      const startKey = `${fGuard.row},${fGuard.col}`;
+      const targetKey = `${fPlayer.row},${fPlayer.col}`;
+      if (startKey === targetKey) return { row: fGuard.row, col: fGuard.col };
+
+      const queue = [[fGuard.row, fGuard.col, null]];
+      const visited = new Set([startKey]);
+
+      while (queue.length > 0) {
+        const [r, c, firstStep] = queue.shift();
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr;
+          const nc = c + dc;
+          const nKey = `${nr},${nc}`;
+          if (
+            nr >= 0 &&
+            nr < fRows &&
+            nc >= 0 &&
+            nc < fCols &&
+            !fObstacles.has(nKey) &&
+            !fSafeZones.has(nKey) &&
+            !fHiddenPaths.has(nKey) &&
+            !visited.has(nKey)
+          ) {
+            const step = firstStep || { row: nr, col: nc };
+            if (nKey === targetKey) return step;
+            visited.add(nKey);
+            queue.push([nr, nc, step]);
           }
         }
       }
-      fGuard.row = best.row;
-      fGuard.col = best.col;
+      return { row: fGuard.row, col: fGuard.col };
+    };
+
+    setInterval(() => {
+      if (forestMazeScreen.hidden || fEnded) return;
+      const next = getNextGuardianStep();
+      fGuard.row = next.row;
+      fGuard.col = next.col;
       renderForestEntities();
       checkForestOutcome();
     }, 600);
