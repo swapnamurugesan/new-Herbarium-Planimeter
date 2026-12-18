@@ -120,18 +120,20 @@
     </section>
   </main>
 
-  <section class="game-screen" id="gameScreen" aria-labelledby="welcomeTitle" hidden>
+  <!-- Screen 2: Level Selection Page -->
+  <section class="game-screen" id="levelSelectScreen" aria-labelledby="welcomeTitle" hidden>
     <div class="game-panel">
       <p class="eyebrow">Conservatory Lab</p>
-      <h2 class="game-title welcome-title" id="welcomeTitle">Welcome, Botanist</h2>
+      <h2 class="game-title welcome-title" id="welcomeTitle">Select a Level</h2>
       <p class="game-subtitle welcome-subtitle">
-        Select a specimen collection below to begin measuring leaf area and cataloging your herbarium.
+        Choose an unlocked botanical conservatory plot to begin your planimeter challenge.
       </p>
 
       <div class="level-grid" role="list">
         <button type="button" class="level-card is-selected" data-level="1">
           <div class="level-card-top">
             <span class="level-badge">Level 1</span>
+            <span class="level-animal" aria-hidden="true">🦋</span>
             <span class="level-difficulty">Easy</span>
           </div>
           <strong class="level-name">Seedling Meadow</strong>
@@ -139,48 +141,62 @@
           <span class="level-status">Unlocked</span>
         </button>
 
-        <button type="button" class="level-card is-locked" data-level="2" disabled>
+        <button type="button" class="level-card" data-level="2">
           <div class="level-card-top">
             <span class="level-badge">Level 2</span>
+            <span class="level-animal" aria-hidden="true">🐝</span>
             <span class="level-difficulty">Medium</span>
           </div>
           <strong class="level-name">Split Garden</strong>
           <span class="level-desc">Two divided gardens with stone obstacles</span>
-          <span class="level-status">🔒 Locked</span>
+          <span class="level-status">Unlocked</span>
         </button>
 
-        <button type="button" class="level-card is-locked" data-level="3" disabled>
+        <button type="button" class="level-card" data-level="3">
           <div class="level-card-top">
             <span class="level-badge">Level 3</span>
+            <span class="level-animal" aria-hidden="true">🦉</span>
             <span class="level-difficulty">Medium</span>
           </div>
           <strong class="level-name">Forest Maze</strong>
           <span class="level-desc">Winding paths, rocks, plants &amp; 3 target glades</span>
-          <span class="level-status">🔒 Locked</span>
+          <span class="level-status">Unlocked</span>
         </button>
 
-        <button type="button" class="level-card is-locked" data-level="4" disabled>
+        <button type="button" class="level-card" data-level="4">
           <div class="level-card-top">
             <span class="level-badge">Level 4</span>
+            <span class="level-animal" aria-hidden="true">🐞</span>
             <span class="level-difficulty">Expert</span>
           </div>
           <strong class="level-name">Orchid Pavilion</strong>
           <span class="level-desc">Dense glasshouse maze plots</span>
-          <span class="level-status">🔒 Locked</span>
+          <span class="level-status">Unlocked</span>
         </button>
 
-        <button type="button" class="level-card is-locked" data-level="5" disabled>
+        <button type="button" class="level-card" data-level="5">
           <div class="level-card-top">
             <span class="level-badge">Level 5</span>
+            <span class="level-animal" aria-hidden="true">🦚</span>
             <span class="level-difficulty">Master</span>
           </div>
           <strong class="level-name">Royal Herbarium</strong>
           <span class="level-desc">Master conservatory challenge</span>
-          <span class="level-status">🔒 Locked</span>
+          <span class="level-status">Unlocked</span>
         </button>
       </div>
 
       <p class="status-note" id="levelStatus" role="status" aria-live="polite"></p>
+
+      <div class="actions">
+        <button type="button" class="back-btn" id="backToLevelsBtn">Back to Levels</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 3: Individual Gameplay Page (Levels 1, 2, 4, 5) -->
+  <section class="game-screen" id="gameScreen" aria-label="Gameplay Screen" hidden>
+    <div class="game-panel">
 
       <div class="game-hud" aria-label="Game HUD">
         <div class="hud-item">
@@ -230,7 +246,53 @@
       </div>
 
       <div class="actions">
-        <button type="button" class="back-btn" id="backHomeBtn">Back to Home</button>
+        <button type="button" class="back-btn" id="backToLevelsBtn">Back to Levels</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Separate Gameplay Screen for Level 3: Forest Maze -->
+  <section class="forest-maze-screen" id="forestMazeScreen" aria-labelledby="forestMazeTitle" hidden>
+    <div class="forest-maze-panel">
+      <p class="eyebrow">Level 3 • Dark Forest Escape</p>
+      <h2 class="game-title welcome-title" id="forestMazeTitle">Forest Maze</h2>
+      <p class="game-subtitle welcome-subtitle">
+        Escape the Forest Guardian (🦉) through the dark maze and reach the Exit Portal (🚪)!
+      </p>
+
+      <div class="game-hud forest-hud">
+        <div class="hud-item">
+          <span class="hud-label">Mode</span>
+          <strong class="hud-value">Guardian Chase</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Player</span>
+          <strong class="hud-value" id="forestPlayerPos">Row 1, Col 1</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Goal</span>
+          <strong class="hud-value">Exit (6, 10)</strong>
+        </div>
+      </div>
+
+      <p class="guard-warning" id="forestStatus" role="status" aria-live="polite"></p>
+
+      <div class="forest-board-wrap">
+        <div class="game-grid forest-maze-board" id="forestMazeGrid" role="grid" aria-label="Forest Maze Grid"></div>
+        <div class="game-over-overlay" id="forestOverlay" hidden>
+          <div class="game-over-card">
+            <h3 class="game-over-title" id="forestOverlayTitle">Caught!</h3>
+            <p class="game-over-desc" id="forestOverlayDesc">The Forest Guardian caught you!</p>
+            <div class="actions">
+              <button type="button" class="start-btn retry-btn" id="forestRetryBtn">Retry Maze</button>
+              <button type="button" class="start-btn retry-btn" id="forestNextBtn" hidden>Next Level</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="back-btn" id="forestBackBtn">Back to Levels</button>
       </div>
     </div>
   </section>

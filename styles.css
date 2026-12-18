@@ -384,6 +384,17 @@ body {
   color: var(--text-primary);
 }
 
+.level-animal {
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.level-card:hover .level-animal,
+.level-card.is-selected .level-animal {
+  transform: translateY(-3px) scale(1.22) rotate(-8deg);
+}
+
 .level-name {
   font-size: 1.05rem;
   font-weight: 700;
@@ -665,6 +676,63 @@ body {
   background: linear-gradient(145deg, rgba(178, 92, 36, 0.9), rgba(118, 52, 18, 0.95));
   border-color: rgba(255, 208, 148, 0.85);
   box-shadow: 0 0 16px rgba(235, 142, 62, 0.65);
+}
+
+/* Separate Level 3: Dark Forest Maze Screen */
+.forest-maze-screen {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  background: radial-gradient(circle at 50% 20%, #102418 0%, #060f09 75%);
+  z-index: 2;
+}
+
+.forest-maze-screen[hidden] {
+  display: none;
+}
+
+.forest-maze-panel {
+  width: min(100%, 48rem);
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  text-align: center;
+  background: rgba(7, 18, 11, 0.85);
+  border: 1px solid rgba(116, 212, 130, 0.22);
+  border-radius: 28px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+}
+
+.forest-hud {
+  background: rgba(8, 22, 13, 0.85);
+}
+
+.forest-board-wrap {
+  position: relative;
+  margin: 0.75rem 0 1.5rem;
+  padding: 1.1rem;
+  background: rgba(4, 12, 7, 0.9);
+  border: 1px solid rgba(116, 212, 130, 0.2);
+  border-radius: 20px;
+  perspective: 900px;
+}
+
+.forest-maze-board {
+  transform: rotateX(8deg);
+  transform-style: preserve-3d;
+}
+
+.forest-maze-board .grid-cell {
+  background: linear-gradient(145deg, rgba(16, 36, 22, 0.95), rgba(8, 20, 12, 0.98));
+  border-color: rgba(92, 156, 104, 0.2);
+}
+
+.forest-maze-board .grid-cell.is-exit {
+  background: linear-gradient(145deg, #d4a838, #8c6614);
+  border: 2px solid #fff2b2;
+  box-shadow: 0 0 18px rgba(235, 195, 75, 0.7);
 }
 
 .guard-warning {

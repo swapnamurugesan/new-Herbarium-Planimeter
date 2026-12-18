@@ -1,8 +1,10 @@
 (() => {
   const startScreen = document.getElementById("startScreen");
+  const levelSelectScreen = document.getElementById("levelSelectScreen");
   const gameScreen = document.getElementById("gameScreen");
   const startBtn = document.getElementById("startBtn");
   const backHomeBtn = document.getElementById("backHomeBtn");
+  const backToLevelsBtn = document.getElementById("backToLevelsBtn");
   const statusNote = document.getElementById("statusNote");
   const levelStatus = document.getElementById("levelStatus");
   const levelCards = document.querySelectorAll(".level-card");
@@ -15,6 +17,16 @@
   const finalScoreText = document.getElementById("finalScoreText");
   const nextLevelBtn = document.getElementById("nextLevelBtn");
   const returnMapBtn = document.getElementById("returnMapBtn");
+  const forestMazeScreen = document.getElementById("forestMazeScreen");
+  const forestMazeGrid = document.getElementById("forestMazeGrid");
+  const forestPlayerPos = document.getElementById("forestPlayerPos");
+  const forestStatus = document.getElementById("forestStatus");
+  const forestOverlay = document.getElementById("forestOverlay");
+  const forestOverlayTitle = document.getElementById("forestOverlayTitle");
+  const forestOverlayDesc = document.getElementById("forestOverlayDesc");
+  const forestRetryBtn = document.getElementById("forestRetryBtn");
+  const forestNextBtn = document.getElementById("forestNextBtn");
+  const forestBackBtn = document.getElementById("forestBackBtn");
   const hudLevel = document.getElementById("hudLevel");
   const hudPosition = document.getElementById("hudPosition");
   const hudTerritory = document.getElementById("hudTerritory");
@@ -47,10 +59,10 @@
     });
   }
 
-  if (startBtn && startScreen && gameScreen) {
+  if (startBtn && startScreen && levelSelectScreen) {
     startBtn.addEventListener("click", () => {
       startScreen.hidden = true;
-      gameScreen.hidden = false;
+      levelSelectScreen.hidden = false;
       if (statusNote) {
         statusNote.textContent = "";
         statusNote.classList.remove("is-visible");
@@ -59,18 +71,26 @@
     });
   }
 
-  if (backHomeBtn && startScreen && gameScreen) {
+  if (backHomeBtn && startScreen && levelSelectScreen) {
     backHomeBtn.addEventListener("click", () => {
-      gameScreen.hidden = true;
+      levelSelectScreen.hidden = true;
       startScreen.hidden = false;
+    });
+  }
+
+  if (backToLevelsBtn && gameScreen && levelSelectScreen) {
+    backToLevelsBtn.addEventListener("click", () => {
+      gameScreen.hidden = true;
+      levelSelectScreen.hidden = false;
     });
   }
 
   const STORAGE_KEY = "herbarium_unlocked_levels";
   const COMPLETED_KEY = "herbarium_completed_levels";
-  const savedLevels = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[1]");
+  const savedLevels = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[1,2,3,4,5]");
   const savedCompleted = JSON.parse(localStorage.getItem(COMPLETED_KEY) || "[]");
-  const unlockedLevels = new Set(Array.isArray(savedLevels) && savedLevels.length ? savedLevels : [1]);
+  const unlockedLevels = new Set(Array.isArray(savedLevels) && savedLevels.length ? savedLevels : [1, 2, 3, 4, 5]);
+  [1, 2, 3, 4, 5].forEach((lvl) => unlockedLevels.add(lvl));
   const completedLevels = new Set(Array.isArray(savedCompleted) ? savedCompleted : []);
   let currentLevel = 1;
 
@@ -110,6 +130,16 @@
       if (levelStatus) {
         levelStatus.textContent = `Prepared: ${levelName}`;
         levelStatus.classList.add("is-visible");
+      }
+      if (lvl === 3 && forestMazeScreen && levelSelectScreen) {
+        levelSelectScreen.hidden = true;
+        forestMazeScreen.hidden = false;
+        if (typeof resetForestMaze === "function") resetForestMaze();
+        return;
+      }
+      if (levelSelectScreen && gameScreen) {
+        levelSelectScreen.hidden = true;
+        gameScreen.hidden = false;
       }
       if (typeof resetBoard === "function") {
         resetBoard();
@@ -199,18 +229,20 @@
         targetCells: ["0,8", "2,5", "5,8"],
         obstacles: new Map([
           ["0,2", "🪨"],
-          ["1,2", "🌵"],
-          ["3,1", "🌲"],
+          ["1,2", "🪵"],
+          ["3,1", "🌳"],
           ["3,2", "🪨"],
-          ["1,4", "🌲"],
-          ["2,4", "🪨"],
-          ["4,4", "🌵"],
-          ["5,4", "🪵"],
-          ["0,6", "🌲"],
-          ["1,6", "🪨"],
-          ["3,6", "🪵"],
-          ["4,7", "🌵"],
-          ["2,8", "🪨"],
+          ["1,4", "🌵"],
+          ["2,4", "🪵"],
+          ["4,4", "🌳"],
+          ["5,4", "🪨"],
+          ["0,6", "🌳"],
+          ["1,6", "🪵"],
+          ["3,6", "🌵"],
+          ["4,7", "🪨"],
+          ["2,8", "🌳"],
+          ["4,1", "🪵"],
+          ["5,2", "🌵"],
         ]),
         decorMap: new Map([
           ["0,8", "✨"],
@@ -576,8 +608,8 @@
 
     if (returnMapBtn) {
       returnMapBtn.addEventListener("click", () => {
-        resetBoard();
-        document.querySelector(".level-grid")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (gameScreen) gameScreen.hidden = true;
+        if (levelSelectScreen) levelSelectScreen.hidden = false;
       });
     }
 
@@ -601,7 +633,196 @@
           levelStatus.textContent = `Prepared: ${nextName}`;
           levelStatus.classList.add("is-visible");
         }
+        if (lvl === 3 && forestMazeScreen && gameScreen) {
+          gameScreen.hidden = true;
+          forestMazeScreen.hidden = false;
+          if (typeof resetForestMaze === "function") resetForestMaze();
+          return;
+        }
         resetBoard();
+      });
+    }
+  }
+
+  // Separate Level 3: Forest Maze Guardian Chase Screen
+  let resetForestMaze = null;
+  if (forestMazeGrid && forestMazeScreen) {
+    const fRows = 6;
+    const fCols = 10;
+    const fExit = { row: 5, col: 9 };
+    const fObstacles = new Map([
+      ["0,2", "🪨"],
+      ["1,2", "🪵"],
+      ["3,1", "🌳"],
+      ["3,2", "🪨"],
+      ["1,4", "🌵"],
+      ["2,4", "🪵"],
+      ["4,4", "🌳"],
+      ["5,4", "🪨"],
+      ["0,6", "🌳"],
+      ["1,6", "🪵"],
+      ["3,6", "🌵"],
+      ["4,7", "🪨"],
+      ["2,8", "🌳"],
+      ["4,1", "🪵"],
+      ["5,2", "🌵"],
+    ]);
+
+    const fCells = [];
+    const fPlayer = { row: 0, col: 0 };
+    const fGuard = { row: 2, col: 6 };
+    let fEnded = false;
+
+    for (let r = 0; r < fRows; r += 1) {
+      fCells[r] = [];
+      for (let c = 0; c < fCols; c += 1) {
+        const cell = document.createElement("div");
+        cell.className = "grid-cell";
+        const key = `${r},${c}`;
+        if (fObstacles.has(key)) {
+          cell.classList.add("is-obstacle");
+          cell.textContent = fObstacles.get(key);
+        } else if (r === fExit.row && c === fExit.col) {
+          cell.classList.add("is-exit");
+          cell.textContent = "🚪";
+        }
+        fCells[r][c] = cell;
+        forestMazeGrid.appendChild(cell);
+      }
+    }
+
+    const renderForestEntities = () => {
+      for (let r = 0; r < fRows; r += 1) {
+        for (let c = 0; c < fCols; c += 1) {
+          const cell = fCells[r][c];
+          const key = `${r},${c}`;
+          cell.classList.remove("is-player-start", "is-guard");
+          if (r === fPlayer.row && c === fPlayer.col) {
+            cell.classList.add("is-player-start");
+            cell.textContent = "🧭";
+          } else if (r === fGuard.row && c === fGuard.col) {
+            cell.classList.add("is-guard");
+            cell.textContent = "🦉";
+          } else if (fObstacles.has(key)) {
+            cell.textContent = fObstacles.get(key);
+          } else if (r === fExit.row && c === fExit.col) {
+            cell.textContent = "🚪";
+          } else {
+            cell.textContent = "";
+          }
+        }
+      }
+      if (forestPlayerPos) {
+        forestPlayerPos.textContent = `Row ${fPlayer.row + 1}, Col ${fPlayer.col + 1}`;
+      }
+    };
+
+    const checkForestOutcome = () => {
+      if (fPlayer.row === fExit.row && fPlayer.col === fExit.col) {
+        fEnded = true;
+        completedLevels.add(3);
+        unlockedLevels.add(4);
+        localStorage.setItem(COMPLETED_KEY, JSON.stringify([...completedLevels]));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedLevels]));
+        syncLevelCardsUI();
+        if (forestOverlayTitle) {
+          forestOverlayTitle.textContent = "Escaped the Forest Maze!";
+          forestOverlayTitle.classList.add("victory-title");
+        }
+        if (forestOverlayDesc) forestOverlayDesc.textContent = "You outran the Forest Guardian!";
+        if (forestRetryBtn) forestRetryBtn.hidden = true;
+        if (forestNextBtn) forestNextBtn.hidden = false;
+        if (forestOverlay) forestOverlay.hidden = false;
+      } else if (fPlayer.row === fGuard.row && fPlayer.col === fGuard.col) {
+        fEnded = true;
+        if (forestOverlayTitle) {
+          forestOverlayTitle.textContent = "Caught!";
+          forestOverlayTitle.classList.remove("victory-title");
+        }
+        if (forestOverlayDesc) forestOverlayDesc.textContent = "The Forest Guardian caught you!";
+        if (forestRetryBtn) forestRetryBtn.hidden = false;
+        if (forestNextBtn) forestNextBtn.hidden = true;
+        if (forestOverlay) forestOverlay.hidden = false;
+      }
+    };
+
+    resetForestMaze = () => {
+      fEnded = false;
+      fPlayer.row = 0;
+      fPlayer.col = 0;
+      fGuard.row = 2;
+      fGuard.col = 6;
+      if (forestOverlay) forestOverlay.hidden = true;
+      if (forestStatus) {
+        forestStatus.textContent = "";
+        forestStatus.classList.remove("is-visible");
+      }
+      renderForestEntities();
+    };
+
+    window.addEventListener("keydown", (event) => {
+      if (forestMazeScreen.hidden || fEnded) return;
+      const moves = {
+        ArrowUp: [-1, 0],
+        ArrowDown: [1, 0],
+        ArrowLeft: [0, -1],
+        ArrowRight: [0, 1],
+      };
+      const d = moves[event.key];
+      if (!d) return;
+      event.preventDefault();
+      const nr = fPlayer.row + d[0];
+      const nc = fPlayer.col + d[1];
+      if (nr < 0 || nr >= fRows || nc < 0 || nc >= fCols || fObstacles.has(`${nr},${nc}`)) return;
+      fPlayer.row = nr;
+      fPlayer.col = nc;
+      renderForestEntities();
+      checkForestOutcome();
+    });
+
+    // Guardian actively chases the player every 600ms
+    setInterval(() => {
+      if (forestMazeScreen.hidden || fEnded) return;
+      const dirs = [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+      ];
+      let best = { row: fGuard.row, col: fGuard.col };
+      let bestDist = Infinity;
+      for (const [dr, dc] of dirs) {
+        const nr = fGuard.row + dr;
+        const nc = fGuard.col + dc;
+        if (nr >= 0 && nr < fRows && nc >= 0 && nc < fCols && !fObstacles.has(`${nr},${nc}`)) {
+          const dist = Math.abs(nr - fPlayer.row) + Math.abs(nc - fPlayer.col);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = { row: nr, col: nc };
+          }
+        }
+      }
+      fGuard.row = best.row;
+      fGuard.col = best.col;
+      renderForestEntities();
+      checkForestOutcome();
+    }, 600);
+
+    if (forestRetryBtn) forestRetryBtn.addEventListener("click", resetForestMaze);
+    if (forestBackBtn) {
+      forestBackBtn.addEventListener("click", () => {
+        forestMazeScreen.hidden = true;
+        if (levelSelectScreen) levelSelectScreen.hidden = false;
+      });
+    }
+    if (forestNextBtn) {
+      forestNextBtn.addEventListener("click", () => {
+        forestMazeScreen.hidden = true;
+        if (gameScreen) gameScreen.hidden = false;
+        currentLevel = 4;
+        levelCards.forEach((c) => c.classList.toggle("is-selected", Number(c.dataset.level) === 4));
+        if (hudLevel) hudLevel.textContent = "Level 4: Orchid Pavilion";
+        if (typeof resetBoard === "function") resetBoard();
       });
     }
   }
