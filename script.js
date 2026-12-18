@@ -20,6 +20,8 @@
   const forestMazeScreen = document.getElementById("forestMazeScreen");
   const forestMazeGrid = document.getElementById("forestMazeGrid");
   const forestPlayerPos = document.getElementById("forestPlayerPos");
+  const forestTimer = document.getElementById("forestTimer");
+  const forestScore = document.getElementById("forestScore");
   const forestStatus = document.getElementById("forestStatus");
   const forestOverlay = document.getElementById("forestOverlay");
   const forestOverlayTitle = document.getElementById("forestOverlayTitle");
@@ -672,6 +674,9 @@
     const fPlayer = { row: 0, col: 0 };
     const fGuard = { row: 2, col: 6 };
     let fEnded = false;
+    let fSeconds = 0;
+
+    const getForestScore = () => Math.max(500, 2000 - fSeconds * 40);
 
     for (let r = 0; r < fRows; r += 1) {
       fCells[r] = [];
@@ -729,7 +734,9 @@
           forestOverlayTitle.textContent = "Escaped the Forest Maze!";
           forestOverlayTitle.classList.add("victory-title");
         }
-        if (forestOverlayDesc) forestOverlayDesc.textContent = "You outran the Forest Guardian!";
+        if (forestOverlayDesc) {
+          forestOverlayDesc.textContent = `Time: ${fSeconds}s | Final Score: ${getForestScore()}`;
+        }
         if (forestRetryBtn) forestRetryBtn.hidden = true;
         if (forestNextBtn) forestNextBtn.hidden = false;
         if (forestOverlay) forestOverlay.hidden = false;
@@ -748,10 +755,13 @@
 
     resetForestMaze = () => {
       fEnded = false;
+      fSeconds = 0;
       fPlayer.row = 0;
       fPlayer.col = 0;
       fGuard.row = 2;
       fGuard.col = 6;
+      if (forestTimer) forestTimer.textContent = "0s";
+      if (forestScore) forestScore.textContent = "2000";
       if (forestOverlay) forestOverlay.hidden = true;
       if (forestStatus) {
         forestStatus.textContent = "";
@@ -779,6 +789,14 @@
       renderForestEntities();
       checkForestOutcome();
     });
+
+    // 1-second timer & live score update for Level 3
+    setInterval(() => {
+      if (forestMazeScreen.hidden || fEnded) return;
+      fSeconds += 1;
+      if (forestTimer) forestTimer.textContent = `${fSeconds}s`;
+      if (forestScore) forestScore.textContent = String(getForestScore());
+    }, 1000);
 
     // Guardian actively chases the player every 600ms
     setInterval(() => {
