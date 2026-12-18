@@ -15,7 +15,9 @@
   const levelCompleteOverlay = document.getElementById("levelCompleteOverlay");
   const victoryTitle = document.getElementById("victoryTitle");
   const finalScoreText = document.getElementById("finalScoreText");
+  const allLevelsStatus = document.getElementById("allLevelsStatus");
   const nextLevelBtn = document.getElementById("nextLevelBtn");
+  const playAgainBtn = document.getElementById("playAgainBtn");
   const returnMapBtn = document.getElementById("returnMapBtn");
   const forestMazeScreen = document.getElementById("forestMazeScreen");
   const forestMazeGrid = document.getElementById("forestMazeGrid");
@@ -352,13 +354,24 @@
           }
           localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedLevels]));
           syncLevelCardsUI();
-          if (victoryTitle) victoryTitle.textContent = "Level Completed!";
+          if (victoryTitle) {
+            victoryTitle.textContent =
+              currentLevel === 5 ? "🌿 Royal Herbarium Mastered! 🌿" : "Level Completed!";
+          }
           if (finalScoreText) {
-            finalScoreText.textContent = `Final Score: ${count * 100} (${pct}% Captured)`;
+            finalScoreText.textContent = `Final Score: ${count * (currentLevel === 5 ? 250 : 100)} (${pct}% Captured)`;
+          }
+          if (allLevelsStatus) {
+            allLevelsStatus.hidden = currentLevel !== 5;
+            if (currentLevel === 5) {
+              allLevelsStatus.textContent = `All-Level Completion: ${completedLevels.size} / 5 Levels Completed`;
+            }
           }
           if (nextLevelBtn) nextLevelBtn.hidden = currentLevel >= 5;
+          if (playAgainBtn) playAgainBtn.hidden = currentLevel !== 5;
           if (returnMapBtn) returnMapBtn.hidden = false;
           if (levelCompleteOverlay) {
+            levelCompleteOverlay.classList.toggle("is-grand-victory", currentLevel === 5);
             levelCompleteOverlay.hidden = false;
           }
         }
@@ -607,6 +620,10 @@
 
     if (retryBtn) {
       retryBtn.addEventListener("click", resetBoard);
+    }
+
+    if (playAgainBtn) {
+      playAgainBtn.addEventListener("click", resetBoard);
     }
 
     if (returnMapBtn) {

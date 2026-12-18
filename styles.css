@@ -808,6 +808,27 @@ body {
   border-radius: 999px;
 }
 
+.all-levels-status {
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-leaf-bright);
+}
+
+.game-over-overlay.is-grand-victory {
+  background: radial-gradient(circle at 50% 35%, rgba(28, 78, 44, 0.92), rgba(6, 18, 10, 0.95));
+  animation: grandBloom 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes grandBloom {
+  from {
+    box-shadow: inset 0 0 30px rgba(116, 212, 130, 0.25);
+  }
+  to {
+    box-shadow: inset 0 0 65px rgba(116, 212, 130, 0.55);
+  }
+}
+
 .game-over-desc {
   font-size: 0.92rem;
   color: var(--text-muted);
